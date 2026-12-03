@@ -200,6 +200,47 @@ void func_0012d188(s32 a0, u32 *a1) {
     l->f4 = m;
 }
 
+#ifndef KH1_PS2
+/* port (2026-12-03, docs/command-triangle.md; config trictx=, host KH1_HOST_TRICTX; 1 the default, 0 the menu as the
+ * game had it), as the HD remaster's command menu: whatever the game put in the top list's 4th entry (open, examine,
+ * save, the Trinity marks, the objects' commands: func_0012cc38 / func_0012ccb0 with entry 3, cmdmenu.c) is the
+ * triangle's context action kh1_tri_id instead (shown above the menu, hud/cmdmenu.c; taken by kh1_tri_fire), and the
+ * 4th entry holds the summons, moved out of the magic list: func_0012d188's entry (6, its list D_002E3080; 79 while a
+ * summon is out), dim when none can be cast, off as func_0012d188 had it, a dash (66) when no summon is learnt */
+int kh1_trictx = 1;
+s32 kh1_tri_id, kh1_tri_grey;
+u32 kh1_tri_n[2]; /* (the triangle's actions taken; triangle presses left to the party's command) */
+void kh1_tri_summon(void) {
+    Q8 *top = &D_002E2FD8[0];
+    L5 *l = &D_002E3080;
+    s32 id = 66, off = 1, dim = 1, n = 0, m = -1, i;
+    if (func_0013ab08 && ((*(u32 *)&D_00304B78) >> 3 & 1)) {
+        id = 79;
+        off = dim = 0;
+    } else {
+        for (i = 0; i < 7; i++) {
+            s32 v = D_00304BE8->x7d0[i];
+            if (v != -1) {
+                l->ids[n] = v + 47;
+                if (func_0013a910(v)) m &= ~(1 << n);
+                n++;
+            }
+        }
+        l->n = n;
+        l->f8 = m;
+        l->f4 = m;
+        if (n > 0) {
+            id = 6;
+            off = (D_00304BE8->f874 & (1 | 4 | 8)) || (D_002C5958 >> 13 & 1) || (D_002E31A8 >> 1 & 1);
+            dim = off || m == -1;
+        }
+    }
+    top->ids[3] = id;
+    if (dim) top->f4 |= 8; else top->f4 &= ~8;
+    if (off) top->f8 |= 8; else top->f8 &= ~8;
+}
+#endif
+
 /* func_0012d6c0 (from hand/nostrict/text_00120000_h54.c). */
 typedef struct { u8 pad[0x21]; u8 n; u8 f22[1]; } T7;
 typedef struct { u8 pad[0xc8]; T7 *fc8; } U7;
@@ -311,6 +352,9 @@ void func_0012d930(u32 *a0) {
     if (D_002E31B8 == 1) func_0012fc58();
     if (D_00304BE8->f874 & 0x20) return;
     D_002E2FD8[0].ids[3] = 0;
+#ifndef KH1_PS2
+    kh1_tri_id = kh1_tri_grey = 0; /* (trictx: the triangle's action, made again this frame) */
+#endif
     m = 0;
     pl = D_002E26A0[0];
     tmp.f0 = 0;
@@ -521,6 +565,37 @@ end:
     D_002E319C = (*(O8 **)&D_002E31A0) = func_001478c8(q->ids[q->fc]);
     return r;
 }
+#ifndef KH1_PS2
+/* port (trictx, above): the triangle takes the context action as the 4th entry's choice did (func_0012dea0 on the top
+ * list's entry 3 holding it, the entry put back after); one held by the circle (o->f0 & 0x10) is held by the triangle.
+ * 0 when there is none (the triangle orders the party, as before) */
+s32 func_0012dea0(Q8 *, s32);
+static s32 kh1_tri_fire(Pad *p) {
+    Q8 *top = &D_002E2FD8[0];
+    O8 *o;
+    u8 id3;
+    u32 f4, f8;
+    if (!kh1_tri_id || kh1_tri_grey || D_002E3170[0] != top) {
+        if (p->x8 & 8) kh1_tri_n[1]++;
+        return 0;
+    }
+    o = func_001478c8(kh1_tri_id);
+    if (!((o->f0 & 0x10) ? (p->x4 & 8) : (p->x8 & 8))) return 0;
+    if (!(p->x8 & 8)) D_002E3190.w &= ~0x2000000;
+    id3 = top->ids[3];
+    f4 = top->f4;
+    f8 = top->f8;
+    top->ids[3] = (u8)kh1_tri_id;
+    top->f4 &= ~8;
+    top->f8 &= ~8;
+    func_0012dea0(top, 3);
+    top->ids[3] = id3;
+    top->f4 = f4;
+    top->f8 = f8;
+    kh1_tri_n[0]++;
+    return 1;
+}
+#endif
 #define func_00122ff8 ((s32 (*)(Ent_2e4b0 *)) func_00122ff8)
 s32 func_0012e4b0(void) {
     Ent_2e4b0 *e;
@@ -581,6 +656,10 @@ s32 func_0012e4b0(void) {
     if (D_002E3170[0]->f0 == 5) {
         mask = 0x390000;
     } else {
+#ifndef KH1_PS2
+        if (kh1_trictx && kh1_tri_fire(p)) {
+        } else
+#endif
         if (p->x8 & 8) D_002E3168 |= 1;
         k = e->f70;
         if (k - 24 < 2u || k == 33 || k == 8) {

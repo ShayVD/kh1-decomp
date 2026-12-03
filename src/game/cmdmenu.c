@@ -120,6 +120,13 @@ void func_0012cb78(s32 v, s32 x) {
 #undef D_002E2FD8
 #undef func_0012cb40
 
+#ifndef KH1_PS2
+/* port (2026-12-03, docs/command-triangle.md; config trictx=, cmdmenu.nostrict.c): the 4th entry's actions become the
+ * triangle's context action (kh1_tri_id), the 4th entry the summons */
+extern int kh1_trictx;
+extern s32 kh1_tri_id, kh1_tri_grey;
+void kh1_tri_summon(void);
+#endif
 /* func_0012cc38 (from auto/text_00120000_9.c). */
 #define func_0012cb40 ((M2C_UNK (*)(M2C_UNK *, s32, s32)) func_0012cb40)
 #define D_002E2FD8 (*(M2C_UNK (*)) &D_002E2FD8)
@@ -127,6 +134,14 @@ extern s32 D_00524F44_0012cc38 __asm__("D_00524F44");
 #define D_00524F44 D_00524F44_0012cc38
 s32 func_0012cc38(s32 arg0, s32 arg1) {
     if (!(((s32) D_00524F44 >> arg0) & 1)) {
+#ifndef KH1_PS2
+        if (arg0 == 3 && kh1_trictx) { /* (the triangle's action, not the 4th entry) */
+            kh1_tri_id = arg1;
+            kh1_tri_grey = 0;
+            D_00524F44 |= 8;
+            return 1;
+        }
+#endif
         func_0012cb40(&D_002E2FD8, arg0, arg1);
         D_00524F44 |= 1 << arg0;
         return 1;
@@ -144,6 +159,13 @@ extern u32 D_00524F44_0012ccb0 __asm__("D_00524F44");
 #define D_00524F44 D_00524F44_0012ccb0
 void func_0012ccb0(s32 i) {
     u32 m = 1 << i;
+#ifndef KH1_PS2
+    if (i == 3 && kh1_trictx) { /* (the triangle's action greyed: not shown, not taken) */
+        kh1_tri_grey = 1;
+        D_00524F44 &= ~m;
+        return;
+    }
+#endif
     D_002E2FD8.f4 |= m;
     D_002E2FD8.f8 |= m;
     D_00524F44 &= ~m;
@@ -269,6 +291,9 @@ void func_0012dc70(void) {
     func_0012d6c0((s32) temp_s1, (s32) temp_s0);
     func_0012d818();
     func_0012d930((s32) temp_s0);
+#ifndef KH1_PS2
+    if (kh1_trictx) kh1_tri_summon(); /* (the 4th entry: the summons, or a dash) */
+#endif
 }
 #undef func_0012d068
 

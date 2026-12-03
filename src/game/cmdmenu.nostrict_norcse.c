@@ -113,7 +113,11 @@ void func_0012d468(s32 a0, u32 *a1) {
         }
         if (mask == -1) base->f4 |= 2;
         func_0012d368(a0, a1, fl);
+#ifndef KH1_PS2
+        { extern int kh1_trictx; if (!kh1_trictx) func_0012d188(a0, a1); } /* (trictx: the summons are the 4th entry) */
+#else
         func_0012d188(a0, a1);
+#endif
     }
 }
 

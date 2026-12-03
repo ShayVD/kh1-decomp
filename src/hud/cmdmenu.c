@@ -67,6 +67,10 @@ CONTEXT_ONLY void func_0023a720(void) {
     }
 }
 
+#ifndef KH1_PS2
+extern int kh1_trictx;
+void kh1_tri_banner(f32 fade); /* (host/port/tribanner.c: the triangle's context action above the menu) */
+#endif
 s32 func_0023a968(void) {
     It17 **list;
     It17 *o;
@@ -127,7 +131,12 @@ s32 func_0023a968(void) {
             D_00449908.b[2] = o->n;
             break;
         case 3:
-            h = o->n * 22; t = D_00449908.a[1] * 22; x = D_00449908.p[1 * 2] + 11; last2 = D_00449908.p[1 * 2 + 1] + h + t + 20; if (last2 >= 369) y = 348 - h; else y = D_00449908.p[1 * 2 + 1] + t;
+#ifndef KH1_PS2
+            if (kh1_trictx && list != D_002E3170 && list[-1]->f0 == 0) { /* (trictx: the summons from the 4th entry) */
+                h = o->n * 22; t = D_00449908.a[0] * 22; x = D_00449908.p[0 * 2] + 11; last2 = D_00449908.p[0 * 2 + 1] + h + t + 20; if (last2 >= 369) y = 348 - h; else y = D_00449908.p[0 * 2 + 1] + t;
+            } else
+#endif
+            { h = o->n * 22; t = D_00449908.a[1] * 22; x = D_00449908.p[1 * 2] + 11; last2 = D_00449908.p[1 * 2 + 1] + h + t + 20; if (last2 >= 369) y = 348 - h; else y = D_00449908.p[1 * 2 + 1] + t; }
             func_0023a318(3, o, last, chg, &D_00650120[3], x, y, D_00449908.f7c);
             D_00449908.a[3] = o->fc;
             D_00449908.p[3 * 2] = x;
@@ -164,5 +173,8 @@ s32 func_0023a968(void) {
         list++;
         { It17 *n = *list; o = n; if (!n) break; }
     } while (1);
+#ifndef KH1_PS2
+    if (kh1_trictx) kh1_tri_banner(D_00449908.f7c);
+#endif
     return 0;
 }
