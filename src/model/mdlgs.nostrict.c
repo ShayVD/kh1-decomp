@@ -675,6 +675,21 @@ extern u8 D_00573E40_0015ff78[] __asm__("D_00573E40");
 #endif
 #define func_0015f8c8 ((void (*)(B4Drw2 *, s32)) func_0015f8c8)
 #ifndef KH1_PS2
+/* port (2026-12-02, KH-Vita docs/native-rb.md step 1, config rbtex=): the texture's GIF send (state 2) taken at the call,
+ * the chain read in place with no DMA walk (host/null/plat_null.c kh1_dma_ot_call: always sends it, walked or not);
+ * rbprof: the part's task timed (states 0-5) */
+extern int kh1_dma_ot_call(void *, void *) __attribute__((weak));
+#define OT_SEND(c, t) do { if (!kh1_dma_ot_call || !kh1_dma_ot_call((void *)(c), (void *)(t))) PlatDmaSend((c), (t)); } while (0)
+extern unsigned int kh1_rbp_t0(void) __attribute__((weak));
+extern void kh1_rbp_add(int, unsigned int) __attribute__((weak));
+#define RB_T0() (kh1_rbp_t0 ? kh1_rbp_t0() : 0u)
+#define RB_TASK(t) do { if (kh1_rbp_add) kh1_rbp_add(4, (t)); } while (0)
+#else
+#define OT_SEND(c, t) PlatDmaSend(c, t)
+#define RB_T0() 0
+#define RB_TASK(t) ((void)(t))
+#endif
+#ifndef KH1_PS2
 /* port (2026-11-22, docs/dma-vif-native.md step 4, eighth; config natobjfd=, host KH1_HOST_NATOBJFD; 1 the default): the
  * bone matrices' copy into the part's packets (func_0015fd20) put off to state 4 and made only for a part that goes
  * on its chain.  natobj=2 draws a native part with the matrices from the bone buffer itself, so the copy was never read
@@ -696,6 +711,7 @@ s32 func_0015ff78(B4Dm *d) {
     u64 b;
     u32 x;
     u32 st;
+    u32 rbt = RB_T0();
     PlatSync();
     r = 2;
     s = d->x10;
@@ -744,7 +760,7 @@ s32 func_0015ff78(B4Dm *d) {
             D_0055C644->tte = 0;
             D_0055C644->tie = 0;
             PlatSync();
-            PlatDmaSend(D_0055C644, D_00573E40);
+            OT_SEND(D_0055C644, D_00573E40);
         }
         if (!FD_LATE(s)) CALLFD();
         if (s->x0->x40) { d->x14 = 3; st = 3; }
@@ -795,8 +811,12 @@ s32 func_0015ff78(B4Dm *d) {
         d->x14 = 6; st = 6;
         break;
     }
+    RB_TASK(rbt);
     return st != 5 ? r | 0x20 : r;
 }
+#undef OT_SEND
+#undef RB_T0
+#undef RB_TASK
 #undef D_00573E40
 #undef D_0055C644
 #undef D_0055C640
