@@ -230,9 +230,10 @@ f32 func_001216d8(f32 a, f32 b, f32 c) {
 /* func_00121748 (from hand/text_00110000_h30.c). */
 #define func_00120bf8 ((f32 (*)(f32 *)) func_00120bf8)
 f32 func_00121748(f32 *a, f32 *b) {
-    if (PlatVu0InnerProduct(a, b) / (func_00120bf8(a) * func_00120bf8(b)) < -1.0f) return -1.0f;
-    if (PlatVu0InnerProduct(a, b) / (func_00120bf8(a) * func_00120bf8(b)) > 1.0f) return 1.0f;
-    return PlatVu0InnerProduct(a, b) / (func_00120bf8(a) * func_00120bf8(b));
+    /* port (2026-12-03): PlatDivf, the EE's div.s (a zero vector: 0 / 0 is the largest float there, so 1, not a NaN) */
+    if (PlatDivf(PlatVu0InnerProduct(a, b), func_00120bf8(a) * func_00120bf8(b)) < -1.0f) return -1.0f;
+    if (PlatDivf(PlatVu0InnerProduct(a, b), func_00120bf8(a) * func_00120bf8(b)) > 1.0f) return 1.0f;
+    return PlatDivf(PlatVu0InnerProduct(a, b), func_00120bf8(a) * func_00120bf8(b));
 }
 #undef func_00120bf8
 
