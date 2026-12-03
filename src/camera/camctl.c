@@ -12,6 +12,7 @@
  * camctl.nostrict.c has the rest.  Each section names the file its code came
  * from.  Read from the code, not proved by a boot. */
 #include "common.h"
+#include "platform/math.h" /* (PlatKeepf: the camera yaw) */
 #include "platform/vu.h"
 #include "data/types/text_00170000_h11_p4.h"
 #include "data/types/text_00170000_h11.h"
@@ -218,7 +219,7 @@ void func_0017df08(void) {
         z->x3c = r;
         z->x38 = D_005758C0;
         z->x34 = D_005758C0;
-        D_00362680.y = r;
+        D_00362680.y = PlatKeepf(1, D_00362680.y, r);
         z->x40 = z->x24[z->x10];
         D_00575890 &= ~2;
     }
@@ -240,7 +241,7 @@ void func_0017df08(void) {
     v.z = D_00362680.w;
     PlatVu0ApplyMatrix(&v, m, &v);
     PlatVu0AddVector(&D_005758D0, &D_005758E0, &v);
-    D_00362680.y = func_00124d28(&D_005758D0, &D_005758E0);
+    D_00362680.y = PlatKeepf(2, D_00362680.y, func_00124d28(&D_005758D0, &D_005758E0));
 }
 #undef D_005758E0
 #undef D_005758D0
@@ -338,12 +339,12 @@ s32 func_0017e428(V4 *a, V4 *b)
     PlatVu0AddVector(&D_005759B0, a, b);
     PlatVu0ScaleVector(&D_005759B0, &D_005759B0, 0.5f);
     PlatVu0AddVector(&D_005759B0, &D_005759B0, &D_00362600);
-    D_00362680.y = func_00124d28(&D_002E2780, &D_002E2790);
+    D_00362680.y = PlatKeepf(3, D_00362680.y, func_00124d28(&D_002E2780, &D_002E2790));
     cur = D_00362680.y;
     ang = func_00124d28(a, b);
     D_005759B0.x44 = func_0017dbb8();
     if (D_005759B0.x44 != 0) {
-        D_00362680.y = ang;
+        D_00362680.y = PlatKeepf(4, D_00362680.y, ang);
         cur = D_00362680.y;
         func_00177900(&D_002E2780, &D_002E2790, cur);
         PlatVu0CopyVector(&D_002E2790, &D_005759B0);
@@ -467,7 +468,7 @@ f32 func_001779e8(V4 *, V4 *, f32);
 void func_0017e910(void) {
     f32 a;
     if (!D_003626F0.x0) return;
-    D_00362680.y = D_00575894->x3c + D_003626F0.x4;
+    D_00362680.y = PlatKeepf(5, D_00362680.y, D_00575894->x3c + D_003626F0.x4);
     if (func_001779e8(&D_002E2780, &D_002E2790, D_00362680.y) < 200.0f) {
         a = 0.0f;
         while (a < 3.1415928f) {
@@ -563,7 +564,7 @@ void func_0017ec00(void) {
     Actor_7ec00 **pa = &D_00575894;
     if (!*pa) return;
     PlatVu0ApplyMatrix(&D_005758E0, &(*pa)->xd0, &D_00362630);
-    D_00362684 = func_00120c88((*pa)->x3c + 3.1415928f);
+    D_00362684 = PlatKeepf(6, D_00362684, func_00120c88((*pa)->x3c + 3.1415928f));
     PlatVu0RotMatrixY(m, D_002C58D0, D_00362684);
     PlatVu0ApplyMatrix(&v, m, &D_00362620);
     PlatVu0AddVector(&D_005758D0, &D_005758E0, &v);

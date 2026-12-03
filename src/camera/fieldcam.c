@@ -12,6 +12,7 @@
  * fieldcam.nostrict.c has five more.  Each section names the file its code
  * came from.  Read from the code, not proved by a boot. */
 #include "common.h"
+#include "platform/math.h" /* (PlatKeepf: the camera yaw) */
 #include "platform/vu.h"
 #include "data/bss_0057.h"
 #include "data/types/text_00170000_h61.h"
@@ -486,13 +487,13 @@ void func_00178890(void) {
     if (m >= 0 && D_00575900.x14 < 2) {
         u = 1.0f - D_00575900.xc / D_00575900.x10;
         u = sinf(u * 3.1415928f * 0.5f);
-        if (D_00575900.x14 == 1) D_00362684 = func_00120c88(D_00575900.x0 + D_00575900.x4 * u);
-        else if (D_00575900.x14 == 0) D_00362684 = func_00120c88(D_00575900.x0 - D_00575900.x4 * u);
+        if (D_00575900.x14 == 1) D_00362684 = PlatKeepf(7, D_00362684, func_00120c88(D_00575900.x0 + D_00575900.x4 * u));
+        else if (D_00575900.x14 == 0) D_00362684 = PlatKeepf(8, D_00362684, func_00120c88(D_00575900.x0 - D_00575900.x4 * u));
     } else {
         if (fabsf(D_00575900.x4) > 0.087266453f) {
             t = D_00575900.xc / D_00575900.x10;
             t = cosf(t * 3.1415928f);
-            if (0.0f < t) D_00362680.y = func_00120c88(D_00575900.x0 + D_00575900.x4);
+            if (0.0f < t) D_00362680.y = PlatKeepf(9, D_00362680.y, func_00120c88(D_00575900.x0 + D_00575900.x4));
             t = fabsf(t);
             t = t * 0.7f + 0.3f;
             D_00362680.w = D_00575900.x8 * t;
@@ -557,8 +558,8 @@ void func_00178a98(void) {
         d = func_00120c88(D_00575894->x3c + 3.1415928f - D_00362680.y);
         t = D_003624CC / 60.0f * 0.02000000002f + D_003624D0 / 90.0f * 0.02000000002f;
         ad = fabsf(d);
-        if (ad < 2.094394982f) D_00362680.y += d * t;
-        else D_00362680.y += d * t * (1.0f - (ad - 2.094394982f) / 1.047197491f);
+        if (ad < 2.094394982f) D_00362680.y = PlatKeepf(10, D_00362680.y, D_00362680.y + (d * t));
+        else D_00362680.y = PlatKeepf(11, D_00362680.y, D_00362680.y + (d * t * (1.0f - (ad - 2.094394982f) / 1.047197491f)));
     }
     D_003624C8 = D_00575894->x3c;
 }
@@ -599,7 +600,7 @@ void func_00178e10(void) {
     { /* the port's free camera: the right stick turns (right: as R2) and pitches it, per time step */
         f32 yaw, pitch, p;
         if (PlatCamStick(&yaw, &pitch)) {
-            D_00362680.y = func_00120c88(D_00362680.y + yaw * D_002BBDFC);
+            D_00362680.y = PlatKeepf(12, D_00362680.y, func_00120c88(D_00362680.y + yaw * D_002BBDFC));
             p = (*(f32 *)&D_00362660) + kh1_cam_pitch_off + pitch * D_002BBDFC;
             if (p < KH1_CAM_PITCH_MIN) p = KH1_CAM_PITCH_MIN;
             if (p > KH1_CAM_PITCH_MAX) p = KH1_CAM_PITCH_MAX;
@@ -612,9 +613,9 @@ void func_00178e10(void) {
     }
 #endif
     if (D_002C5BB0.x4 & 0x1000)
-        D_00362680.y = func_00120c88(D_00362680.y + D_002BBDFC * 0.034906583f);
+        D_00362680.y = PlatKeepf(13, D_00362680.y, func_00120c88(D_00362680.y + D_002BBDFC * 0.034906583f));
     if (D_002C5BB0.x4 & 0x2000)
-        D_00362680.y = func_00120c88(D_00362680.y - D_002BBDFC * 0.034906583f);
+        D_00362680.y = PlatKeepf(14, D_00362680.y, func_00120c88(D_00362680.y - D_002BBDFC * 0.034906583f));
 }
 #undef D_00575894
 
@@ -653,7 +654,7 @@ void func_00178ef8(void) {
 #ifndef KH1_PS2
         kh1_cam_pitch_off = 0.0f;
 #endif
-        D_00362680.y = func_00124d28(&D_002E2780, &D_002E2790);
+        D_00362680.y = PlatKeepf(15, D_00362680.y, func_00124d28(&D_002E2780, &D_002E2790));
         D_00362680.w = D_00362660.w;
         func_00124c68(53.0f);
         func_001779e8(&D_005758D0, &D_005758E0, D_00362680.y);
@@ -771,7 +772,7 @@ void func_00178ef8(void) {
     } else {
         D_00362680.w = D_00362660.w;
     }
-    D_00362680.y = func_00124d28(&D_005758D0, &D_005758E0);
+    D_00362680.y = PlatKeepf(16, D_00362680.y, func_00124d28(&D_005758D0, &D_005758E0));
     func_001773b0();
 }
 #undef D_00575894
@@ -843,7 +844,7 @@ void func_00179700(void) {
     D_003624F0.z = D_003624E0.z - cosf(D_00575820) * 100.0f;
     PlatVu0ApplyMatrix(&D_005758E0, &D_00575894->xd0, &D_003624F0);
     PlatVu0CopyVector(&D_00362680, &D_00362660);
-    D_00362680.y = func_00124d28(&D_005758D0, &D_005758E0);
+    D_00362680.y = PlatKeepf(17, D_00362680.y, func_00124d28(&D_005758D0, &D_005758E0));
     D_00575820 += D_002C5BB0.x44 * 0.0523598725f * D_002BBDFC;
     if (D_00575820 > 1.047197491f) D_00575820 = 1.047197491f;
     else if (D_00575820 < -1.396263272f) D_00575820 = -1.396263272f;
@@ -895,7 +896,7 @@ void func_00179a80(void) {
     PlatVu0CopyVector(m[3], &D_005758D0);
     m[3][3] = 1.0f;
     PlatVu0ApplyMatrix(&D_005758E0, m, &D_00362510);
-    D_00362684 = func_00124d28(&D_005758D0, &D_005758E0);
+    D_00362684 = PlatKeepf(18, D_00362684, func_00124d28(&D_005758D0, &D_005758E0));
     p = &D_002C5BB0;
     b = p->x4;
     if (b & 0x10) {
@@ -1004,7 +1005,7 @@ void func_00179ee8(void) {
     k *= 0.5f;
     if (0.1745329089f < k) k = 0.1745329089f;
     else if (k < -0.1745329089f) k = -0.1745329089f;
-    D_00362680.y = func_00120c88(D_00362680.y + k);
+    D_00362680.y = PlatKeepf(19, D_00362680.y, func_00120c88(D_00362680.y + k));
     PlatVu0SubVector(&e, &b, &D_005758D0);
     l = func_00120c18(&e);
     e.w = 1.0f;
@@ -1014,7 +1015,7 @@ void func_00179ee8(void) {
     PlatVu0CopyVector(&m[3], &D_002C58A0);
     PlatVu0ApplyMatrix(&e, m, &e);
     PlatVu0AddVector(&D_005758E0, &D_005758D0, &e);
-    D_00362680.y = func_00124d28(&D_005758D0, &D_005758E0);
+    D_00362680.y = PlatKeepf(20, D_00362680.y, func_00124d28(&D_005758D0, &D_005758E0));
     func_00179d30();
     if (D_00575920.x4 > 0.0f) {
         D_00575920.x4 -= D_002BBDFC;
@@ -1073,7 +1074,7 @@ void func_0017a510(void) {
     }
     PlatVu0ApplyMatrix(&D_005758E0, &D_00575894->xd0, &D_00362570);
     if (func_00177608(&w, &D_005758E0, &D_005758D0)) PlatVu0CopyVector(&D_005758D0, &w);
-    D_00362684 = func_00124d28(&D_005758D0, &D_005758E0);
+    D_00362684 = PlatKeepf(21, D_00362684, func_00124d28(&D_005758D0, &D_005758E0));
     if (!func_00177218(D_00575894)) func_00176f08(1, 30.0f);
 }
 #undef D_005758D0
@@ -1095,7 +1096,7 @@ void func_0017a6c0(void) {
     PlatVu0ApplyMatrix(&D_005758E0, &(*pa)->xd0, &D_00362590);
     PlatVu0ApplyMatrix(&D_005758D0, &(*pa)->xd0, &D_00362580);
     if (func_00177608(&t, &D_005758E0, &D_005758D0)) PlatVu0CopyVector(&D_005758D0, &t);
-    D_00362684 = func_00124d28(&D_005758D0, &D_005758E0);
+    D_00362684 = PlatKeepf(22, D_00362684, func_00124d28(&D_005758D0, &D_005758E0));
     if (!func_00177258(*pa)) func_00176f08(1, 30.0f);
 }
 #undef D_00575894
@@ -1123,7 +1124,7 @@ void func_0017a7b0(void) {
     }
     PlatVu0ApplyMatrix(&D_005758E0, &D_00575894->xd0, &D_003625B0);
     if (func_00177608(&w, &D_005758E0, &D_005758D0)) PlatVu0CopyVector(&D_005758D0, &w);
-    D_00362684 = func_00124d28(&D_005758D0, &D_005758E0);
+    D_00362684 = PlatKeepf(23, D_00362684, func_00124d28(&D_005758D0, &D_005758E0));
     if (!func_00177288(D_00575894)) func_00176f08(1, 30.0f);
 }
 #undef D_005758D0
@@ -1214,7 +1215,7 @@ void func_0017a958(void) {
     }
     D_005758D0.y = a.y;
     if (func_00177608(&b, &D_005758E0, &D_005758D0)) PlatVu0CopyVector(&D_005758D0, &b);
-    D_00362684 = func_00124d28(&D_005758D0, &D_005758E0);
+    D_00362684 = PlatKeepf(24, D_00362684, func_00124d28(&D_005758D0, &D_005758E0));
     if (!func_001772c8(D_00575894)) func_00176f08(1, 30.0f);
 }
 #undef D_00575894

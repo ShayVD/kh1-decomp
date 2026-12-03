@@ -5,6 +5,7 @@
  * func_00179d30.  fieldcam.c has the rest.  Read from the code, not proved
  * by a boot. */
 #include "common.h"
+#include "platform/math.h" /* (PlatKeepf: the camera yaw) */
 #include "platform/vu.h"
 #include "data/types/nostrict_text_00170000_b06.h"
 #include "data/pieces/D_00362438.h"
@@ -113,7 +114,7 @@ s32 func_00177ac0(void) {
 
     if (D_005758F0.x8 > 0.0f) {
         f32 t = sinf((1.0f - D_005758F0.x8 / 40.0f) * 3.1415928f * 0.5f);
-        D_00362684 = D_005758F0.x0 + D_005758F0.x4 * t;
+        D_00362684 = PlatKeepf(25, D_00362684, D_005758F0.x0 + D_005758F0.x4 * t);
         D_005758F0.x8 -= D_002BBDFC;
         return 1;
     }

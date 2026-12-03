@@ -50,4 +50,21 @@ static __inline__ f32 PlatDivf(f32 a, f32 b) {
 }
 #endif
 
+/* 2026-12-03 (docs/black-after-scenes.md "Wonderland, 0.0.249"): a value the EE could never make a NaN of (its FPU
+ * has none), kept at the old value when the port's IEEE arithmetic makes one; id counts which store did
+ * (kh1_nan_kept, the watchdog's nanwatch line).  The field camera's yaw (D_00362684) went NaN in Wonderland from finite
+ * inputs and took the player's move and the view with it.  PS2 build: the expression */
+#ifdef KH1_PS2
+#define PlatKeepf(id, old, x) (x)
+#else
+extern unsigned int kh1_nan_kept[32];
+static __inline__ f32 PlatKeepf(int id, f32 old, f32 x) {
+    if (x != x) {
+        kh1_nan_kept[id & 31]++;
+        return old;
+    }
+    return x;
+}
+#endif
+
 #endif /* KH1_PLATFORM_MATH_H */
