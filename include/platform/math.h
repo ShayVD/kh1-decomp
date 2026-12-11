@@ -24,4 +24,47 @@ static inline f32 PlatSqrtf(f32 x) {
 static __inline__ f32 PlatSqrtf(f32 x) { return __builtin_sqrtf(__builtin_fabsf(x)); }
 #endif
 
+/* 2026-12-03 (docs/black-after-scenes.md "Wonderland, 0.0.247"): the EE's `div.s`.  Its FPU has no infinity or NaN: a
+ * quotient by 0 (0 / 0 too) is the largest float with the operands' signs' XOR (PCSX2's COP1 DIV_S), and an overflow
+ * is the largest float too.  The port's IEEE division gives an infinity or a NaN, which a later compare lets through
+ * (vecutil.c func_00121748's clamp of dot / (|a| |b|) to [-1, 1]: a zero vector made it a NaN, so acosf's angle and the
+ * field camera's pull went another way than on the PS2).  For the divisions the game relies on: PS2 build, a plain / */
+#ifdef KH1_PS2
+#define PlatDivf(a, b) ((a) / (b))
+#else
+static __inline__ f32 PlatDivf(f32 a, f32 b) {
+    union { f32 f; u32 u; } x, y, r;
+    x.f = a;
+    y.f = b;
+    if (!(y.u & 0x7F800000u) || !(x.u & 0x7F800000u)) { /* (a zero or a denormal, which the EE reads as 0) */
+        if (!(y.u & 0x7F800000u)) {
+            r.u = ((x.u ^ y.u) & 0x80000000u) | 0x7F7FFFFFu;
+            return r.f;
+        }
+        r.u = (x.u ^ y.u) & 0x80000000u;
+        return r.f;
+    }
+    r.f = a / b;
+    if ((r.u & 0x7F800000u) == 0x7F800000u) r.u = (r.u & 0x80000000u) | 0x7F7FFFFFu; /* (an overflow: the largest) */
+    return r.f;
+}
+#endif
+
+/* 2026-12-03 (docs/black-after-scenes.md "Wonderland, 0.0.249"): a value the EE could never make a NaN of (its FPU
+ * has none), kept at the old value when the port's IEEE arithmetic makes one; id counts which store did
+ * (kh1_nan_kept, the watchdog's nanwatch line).  The field camera's yaw (D_00362684) went NaN in Wonderland from finite
+ * inputs and took the player's move and the view with it.  PS2 build: the expression */
+#ifdef KH1_PS2
+#define PlatKeepf(id, old, x) (x)
+#else
+extern unsigned int kh1_nan_kept[32];
+static __inline__ f32 PlatKeepf(int id, f32 old, f32 x) {
+    if (x != x) {
+        kh1_nan_kept[id & 31]++;
+        return old;
+    }
+    return x;
+}
+#endif
+
 #endif /* KH1_PLATFORM_MATH_H */

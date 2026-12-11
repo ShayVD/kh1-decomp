@@ -669,8 +669,11 @@ s32 func_001df630(VmRec *vm) {
 
 typedef struct { f32 x, y, z; } EvVec3;
 /* session 137: func_001315c0 writes a whole quadword (PlatVu0CopyVector): on the host the local needs
- * the fourth word (portability.md rule 15); the EE frame has it already. */
-#ifdef KH1_HOST
+ * the fourth word (portability.md rule 15); the EE frame has it already.  2026-12-01 (0.0.238's crash at
+ * Trickmaster's end, KH-Vita docs/trickmaster-0.0.238.md): the Vita needs it too.  Under
+ * KH1_HOST alone the Vita's v was 12 bytes at sp+12 of a 24-byte frame, and out->w = 1.0f landed on the
+ * saved r4: func_0011f130 got its node back as 0x3f800000 and stopped on a data abort. */
+#ifndef KH1_PS2
 typedef struct { f32 x, y, z, w; } EvVec4;
 #else
 typedef EvVec3 EvVec4;

@@ -7,6 +7,7 @@
  * (func_0017b4f8) and the searches for the nearest point.  Each section names
  * the file its code came from.  Read from the code, not proved by a boot. */
 #include "common.h"
+#include "platform/math.h" /* (PlatKeepf: the camera yaw) */
 #include "platform/vu.h"
 #include "data/types/text_00170000_h38.h"
 #include "data/types/text_00170000_h38_p.h"
@@ -354,6 +355,6 @@ f32 func_00124d28(void *, void *);
 void func_0017d5d0(void) {
     if (D_00362434) func_0017ae48();
     else func_0017d238();
-    D_00362684 = func_00124d28(D_005758D0, D_005758E0);
+    D_00362684 = PlatKeepf(26, D_00362684, func_00124d28(D_005758D0, D_005758E0));
 }
 

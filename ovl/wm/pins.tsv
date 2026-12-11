@@ -2,3 +2,4 @@
 # data that differs only where the C reads it from the loaded file. Never commit the files.
 size	sha256	what
 632810	eecac3e23bc9f670b7eff96340ceb1e83ab1b3a213560e7288dee54e57a93203	the English patch (crazycatz00 ISOMaker, July 2025): 262 bytes of data differ, all past the code (0x00F87BE0-0x00F87DF8 world names, 0x00FB4ECC-0x00FB4F2D their offsets)
+632810	77808bf97e065a4ea0779402af28876ef2120a3bbfa9c94152932a39449224da	the PT-BR translation (build/work/overlays, LANG=ptbr; 0.0.226 hung on the world map without it): the 1077 relocs.tsv words and all 3336 in-overlay jal targets match layout.tsv; translated world names at 0x00F87BE0- and 0x00FB4E..; code bytes not compared with the Japanese file (none on this Mac)

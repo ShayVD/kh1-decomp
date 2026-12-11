@@ -6,8 +6,9 @@
 /* Round 47 wwm2: score 384 -> 368, hill3o statement order. Earlier header below. */
 /* score 384 (3848 vs 3816). World-map player/camera update: early out on D_00F850F4, D_003F76BC init, then when D_00F8C220 == 0 && D_00F8C23C == 0 && D_00F9B1C0 >= 30: angle approach of D_00FBDA90 to D_00F8C210, D_00FBDA80 position update with clamps, pad actions (fa68/fcf8/fc50), D_00FBB808[3] item timers (func_00f2eb78/func_00f2d308), D_00FBB818/D_00FBB820 (func_00f2f400/func_00f2d2b0), D_00FBB824 shot + func_00f30568, D_00FBEBB8 offset from D_00F8C1E8, zoom D_00F8C144, func_00f324c0(held & 0x800); camera branches on D_00FBB5C4 with D_00FBB5C8 6-frame interpolation, Trans/Mul matrices, depth k clamped to +-256 (func_00f2d360/func_00f2d238/func_001ed410), D_00FBB828 and func_00f3a860/func_00f3d4d8/func_00f31118, then func_00f34998 and the tail calls. Left: the original frame is 16 bytes bigger (288 vs 272: one more 16-byte local vector), ours is 32 bytes long overall; not diffed further (time box). Round 28 wwm2. */
 typedef struct { u8 pad[4]; u32 held; u32 press; u8 pad2[0x30]; f32 f3C; f32 f40; f32 f44; } Pad;
-typedef struct { u8 pad[0x2C]; s8 b2C, b2D, b2E, b2F; } Cfg2;
-typedef struct { u8 pad[0x3A]; s8 b3A, b3B, b3C, b3D, b3E, b3F; } Cfg;
+/* D_00FBDAF8, func_00f33e48's 192-byte "block id present" table: [id - 1] != 0 when the ship has block id.
+ * 0x2C-0x2F ids 45-48 (the special), 0x3A-0x3C ids 59-61 (the guns), 0x3D-0x3F ids 62-64 (the missiles). */
+typedef struct { u8 pad[0x2C]; s8 b2C, b2D, b2E, b2F; u8 pad30[0xA]; s8 b3A, b3B, b3C, b3D, b3E, b3F; } Cfg;
 extern s32 D_00F850F4;
 extern s32 D_003F76BC;
 extern s32 D_00F87350;
@@ -38,7 +39,6 @@ extern s32 D_00FBB820;
 extern s32 D_00FBB824;
 extern s32 D_00FBB828;
 extern Cfg D_00FBDAF8;
-extern Cfg2 D_00F8DAF8;
 extern s32 D_00FBBA58;
 extern s32 D_00F8C12C;
 extern s32 D_00F8C14C;
@@ -155,12 +155,12 @@ void func_00f31430(void)
         if (D_00F8C1FC == 0) {
             if (D_00FBBA64 >= 1.0f && D_00F8C284 != 0 && D_00FBB5C0 == 0 && D_00F8C1F0 == 0 && (pad->held & D_00F8C154)) {
                 func_00f2fa68(D_00F8C154, &D_00F8C1EC, &D_002BBDEC);
-            } else if (D_00F8C1EC == 0) {
-                if (pad->held & D_00F8C158) {
-                    D_00FBB5B4++;
-                    func_00f2fcf8(D_00F8C158, &D_00F8C1EC, &D_002BBDEC);
-                }
+            } else if (D_00F8C1EC == 0 && (pad->held & D_00F8C158)) {
+                D_00FBB5B4++;
+                func_00f2fcf8(D_00F8C158, &D_00F8C1EC, &D_002BBDEC);
             } else if (D_00F8C1F0 != 0 && !(pad->held & D_00F8C158)) {
+                /* the brake's release (0x00f317a4): reached with the boost off too, as in the original (the
+                 * draft before 2026-11-26 tested it only while boosting, so the brake never let go) */
                 func_00f2fc50(D_00F8C158, &D_00F8C1EC, &D_002BBDEC);
             }
             snd = -1;
@@ -212,7 +212,7 @@ void func_00f31430(void)
             if (snd >= 0) func_00f2d2b0(snd);
             if (D_00FBB824 != 0) D_00FBB824--;
             if (D_00FBBA58 >= 2 && D_00FBB824 == 0 &&
-                (D_00F8DAF8.b2C != 0 || D_00F8DAF8.b2D != 0 || D_00F8DAF8.b2E != 0 || D_00F8DAF8.b2F != 0) &&
+                (D_00FBDAF8.b2C != 0 || D_00FBDAF8.b2D != 0 || D_00FBDAF8.b2E != 0 || D_00FBDAF8.b2F != 0) &&
                 (pad->f3C > 0.29999999f || (pad->held & D_00F8C168))) {
                 D_00FBB5B8++;
                 func_00f2f7b0();
