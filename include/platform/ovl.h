@@ -15,7 +15,15 @@
 
 #ifdef KH1_PS2
 #define PlatOvlLoaded(name, buf, size) ((void)0)
+#define PlatArdAlign(p, size, key) (p)
 #else
+/* 2026-12-11 (the port's host/port/ovl.c): a block of a room's area set (.ard) that is not 16-byte aligned in the file (an
+ * English fan patch's he02.ard, Olympus Coliseum's third barrel trial: its room table at +0x12492e) is copied to an
+ * aligned buffer kept for `key` (the object list it is parsed into), and that copy is returned; an aligned block, or
+ * ardalign=0 (KH1_HOST_ARDALIGN=0), returns p.  The EE's lw on such a block would fault on a PS2 (PCSX2 lets it
+ * through); the port's ldrd / ldm on the Vita fault the same way */
+void *PlatArdAlign(void *p, s32 size, const void *key);
+extern int kh1_ardalign;
 /* the loader read `size` bytes of file `name` to `buf` (discfile.c func_00120678, before the
  * load's callback runs): when buf is the overlay area and a native module of that name is
  * linked and the bytes are its pinned file, that module becomes the current overlay and its
