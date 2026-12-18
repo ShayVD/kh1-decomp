@@ -3645,8 +3645,7 @@ Every full-width rule goes through `func_00206130`, which session 101 covered.
 The owner's 0.8.307 run (`wide=1`) showed the field menu and the Load Menu "stuck at the 4:3 view". Vita3K grabs
 (tests/host/pads/menus_wide_vita.txt) placed it: the rules (session 101) and the backdrop gradients (session 100)
 reach the view's edges, but the panels between them, the header (MENU, the place name), the footer (munny,
-time, the help line), the field menu's blue middle tint and the Load Menu's veil over the title, stopped at the
-4:3 edges. They are window fills, drawn from the window's own rectangle (`xb0`, `xb8`): winpart.nostrict.c's
+time, the help line) and the Load Menu's veil over the title, stopped at the 4:3 edges. They are window fills, drawn from the window's own rectangle (`xb0`, `xb8`): winpart.nostrict.c's
 `func_00205938` (one flat sprite; loadframe.c's veil, colour `0x64000000`) and `func_00205e30` (a four-corner
 gradient strip; topmenu.c, page7.c, journal.c and loadframe.c's header and footer windows), and the menus'
 windows sit at canvas 0, 512 wide. Off the PS2, a fill whose x covers the whole canvas (`x0 <= 0x7000` and
