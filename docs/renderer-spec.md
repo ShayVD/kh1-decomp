@@ -2983,7 +2983,8 @@ bars of 117 / 118 pixels.
      notices' layout tables). The real-disc run's draws (`gsstate.py --draws`) list the rectangles;
    - the **menus and text windows** stay in the centred canvas (a full-screen menu shows the 3D's wide
      sides behind its background, or the port dims the bars; *session 100: the backdrop gradient is
-     drawn over the whole view now, 5.4 "Session 100"*), and the system-message band and movies stay
+     drawn over the whole view now, 5.4 "Session 100"; #465: so are the menus' window fills that cover the
+     whole canvas, 5.4 "#465"*), and the system-message band and movies stay
      4:3 and centred.
 3. Rule 7 (frame-time) and the PS2's overscan: the original HUD sits inside a TV's safe area, so on the
    Vita's fully visible screen it looks inset; the anchoring of step 2 is the place to move it outward if
@@ -3596,6 +3597,8 @@ decimal `28672 / 36864` as edges. What it found:
   window and stay in the centred canvas with it (5.3 step 2). With the backdrop now view-wide they end at
   the 4:3 edges; a renderer that wants them to the view's edges can widen a rule whose window sits at
   canvas 0 and whose width is 512 (a port choice, not a game change; no row: they are not static). *Session 101: widened in `func_00206130` off the PS2 (below).*
+  *#465: the window fills behind them (`func_00205938` flat, `func_00205e30` gradient: the header, footer and
+  backdrop panels) widened the same way when they cover the whole canvas, behind config.txt's `widemenu=` (5.4 "#465").*
 - **The wave transition** (wave.c, `D_00631620`): its 100 lines run x 136 .. 376 px (`(v + 1928) << 4 ..
   (v + 2168) << 4`), a window's band, not full-screen.
 - **opdma's colour band** (`func_001aa7a0`): already `PLAT_VIEW_GX0 / GX1` off the PS2 (session 92); the
@@ -3636,6 +3639,22 @@ was. Not covered: nameentry.nofill.c's `func_002078f0(.., 200, 512, 1)` (a textu
 nameentry.nofill.c's `func_002078f0(.., 19, 2, 0, 188, y, 200, 512, 1)` reaches `func_00201440` with px 188
 and pw 200 (the 512 is the text's x): a 200 px list-row frame inside the window, so it stays where it is.
 Every full-width rule goes through `func_00206130`, which session 101 covered.
+
+#### #465: the menus' window fills (2026-12-18)
+
+The owner's 0.8.307 run (`wide=1`) showed the field menu and the Load Menu "stuck at the 4:3 view". Vita3K grabs
+(tests/host/pads/menus_wide_vita.txt) placed it: the rules (session 101) and the backdrop gradients (session 100)
+reach the view's edges, but the panels between them, the header (MENU, the place name), the footer (munny,
+time, the help line), the field menu's blue middle tint and the Load Menu's veil over the title, stopped at the
+4:3 edges. They are window fills, drawn from the window's own rectangle (`xb0`, `xb8`): winpart.nostrict.c's
+`func_00205938` (one flat sprite; loadframe.c's veil, colour `0x64000000`) and `func_00205e30` (a four-corner
+gradient strip; topmenu.c, page7.c, journal.c and loadframe.c's header and footer windows), and the menus'
+windows sit at canvas 0, 512 wide. Off the PS2, a fill whose x covers the whole canvas (`x0 <= 0x7000` and
+`x1 >= 0x9000`) now runs to `PLAT_VIEW_GX0 / GX1` (never narrowed), its y and corner colours kept, before the
+window's zoom (an opening window still scales it about its centre). A narrower window, the text, boxes, lists
+and icons stay in the centred canvas. `kh1_widemenu` (host/port/view.c, default 1; config.txt `widemenu=0`,
+`KH1_HOST_WIDEMENU=0`) keeps the fills 4:3; without a wide view (margin 0) nothing changes. Checked by
+tests/host/winfill_test.c (the game's own two functions, linked with stubs).
 
 #### Open (need the real disc or a boot)
 
