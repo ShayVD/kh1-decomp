@@ -1579,6 +1579,15 @@ void func_00205938(TextWin *o, s32 col) {
     p->y1 = y + o->xba;
     p->z1 = 0x100000;
     p->w1 = 0;
+#ifndef KH1_PS2
+    /* #465 (renderer-spec 5.4 "Session 101" / "#465"): a fill that covers the whole 4:3 canvas (the Load
+     * Menu's veil over the title) runs to the view's edges like the backdrop and the rules; a window's
+     * zoom below still scales it about the window's centre */
+    if (kh1_widemenu && p->x0 <= 0x7000 && p->x1 >= 0x9000) {
+        if (p->x0 > PLAT_VIEW_GX0) p->x0 = PLAT_VIEW_GX0;
+        if (p->x1 < PLAT_VIEW_GX1) p->x1 = PLAT_VIEW_GX1;
+    }
+#endif
     if (o->u48.w.lo & 1) {
         a = func_001f4570(o);
         b = func_001f45e0(o);
@@ -1707,6 +1716,15 @@ void func_00205e30(TextWin *w, s32 *col) {
     p->e[3].v.y = p->e[2].v.y;
     p->e[3].v.z = 0x100000;
     p->e[3].v.w = 0;
+#ifndef KH1_PS2
+    /* #465: a gradient fill that covers the whole 4:3 canvas (the menus' header, footer and backdrop
+     * panels: topmenu.c, page7.c, journal.c, loadframe.c's windows at canvas 0, 512 wide) runs to the
+     * view's edges, its corners' colours kept; the zoom below still scales it about the window's centre */
+    if (kh1_widemenu && p->e[0].v.x <= 0x7000 && p->e[1].v.x >= 0x9000) {
+        if (p->e[0].v.x > PLAT_VIEW_GX0) p->e[0].v.x = p->e[2].v.x = PLAT_VIEW_GX0;
+        if (p->e[1].v.x < PLAT_VIEW_GX1) p->e[1].v.x = p->e[3].v.x = PLAT_VIEW_GX1;
+    }
+#endif
     if (w->u48.w.lo & 1) {
         cx = func_001f4570(w);
         cy = func_001f45e0(w);

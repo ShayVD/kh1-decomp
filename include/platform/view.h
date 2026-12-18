@@ -30,6 +30,11 @@ extern s32 kh1_view_side16;
  * that applies it (host/port/view.c) */
 extern f32 kh1_view_wide;
 void kh1_view_init(f32 aspect);
+/* #465: 1 (the default) widens a menu window's fill that covers the whole 4:3 canvas (winpart.nostrict.c
+ * func_00205938 / func_00205e30: the menus' header, footer and backdrop panels) to the view's edges, as
+ * session 101 does for the full-width rules; 0 keeps them in the canvas (config.txt widemenu=,
+ * KH1_HOST_WIDEMENU).  No effect without a wide view (the margin is 0) */
+extern s32 kh1_widemenu;
 #endif
 
 /* Session 92: the full-screen passes built in C (renderer-spec 5.4 "Session 92"): the clear, fades,
