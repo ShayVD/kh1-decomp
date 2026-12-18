@@ -6,6 +6,7 @@
  * Flag mode: nostrict (the other modes are in the sibling files). Read from
  * the code, not proved by a boot (docs/modules.md "Session 53"). */
 #include "common.h"
+#include "platform/ovl.h" /* (PlatArdAlign: func_00132790) */
 #include "data/pieces/D_00308CDC.h"
 #include "data/bss_004F.h"
 #include "data/bss_0052.h"
@@ -150,6 +151,8 @@ void func_00132790(Hd10 *f, s32 idx, Ou10 *o) {
         o->f8 = 0;
     }
     e = (Hd10 *)((u8 *)f + f->off[7 + idx]);
+    /* (port: a room table the file does not keep aligned is parsed from an aligned copy; PS2 build: e) */
+    e = (Hd10 *)PlatArdAlign(e, f->off[8 + idx] - f->off[7 + idx], o);
     p = (s32 *)((u8 *)e + e->off[1]);
     o->fc = p[0];
     o->f10 = (En10 *)(p + 1);
@@ -159,6 +162,7 @@ void func_00132790(Hd10 *f, s32 idx, Ou10 *o) {
         o->f1c = (u8 *)e + e->off[4];
     } else {
         g = (Hd10 *)((u8 *)f + f->off[32]);
+        g = (Hd10 *)PlatArdAlign(g, f->off[33] - f->off[32], &o->f1c); /* (port: as e) */
         if (g->off[5] - g->off[4] > 0) o->f1c = (u8 *)g + g->off[4];
         else o->f1c = 0;
     }
